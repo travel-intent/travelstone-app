@@ -81,6 +81,9 @@ nav.main .classic:hover{border-color:var(--gold);color:var(--ink)}
 .btn-ghost:hover{border-color:var(--gold)}
 .btn-gold{background:linear-gradient(180deg,#e2ba73,#c2914b);color:#201808;padding:.6rem 1.2rem;box-shadow:0 8px 24px -10px rgba(192,122,70,.55)}
 .btn-gold:hover{box-shadow:0 12px 30px -8px rgba(192,122,70,.7)}
+.btn-gold{border:0}
+.btn-gold:focus{outline:none}
+.btn-gold:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:860px){nav.main a:not(.classic){display:none}}
 
 .badge svg{width:1.15em;height:1.15em;flex:0 0 auto;fill:currentColor}
@@ -237,6 +240,7 @@ footer a:hover{color:var(--ink)}
 .ac li{padding:.55rem .7rem;border-radius:8px;cursor:pointer;font-size:.95rem}
 .ac li small{color:var(--muted);display:block;font-size:.8rem}
 .ac li:hover,.ac li.on{background:var(--surface2)}
+.ac li.grp{cursor:default;padding:.6rem .7rem .25rem;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none}
 .calc-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.6rem}
 .calc-msg{margin-top:.9rem;color:var(--muted);min-height:1.2em}
 .calc-msg.err{color:var(--rust)}
@@ -316,13 +320,15 @@ footer a:hover{color:var(--ink)}
     <form class="calc-card" id="calcForm" novalidate>
       <div class="calc-grid">
         <label class="fld fld-origin">
-          <span>Flying from</span>
+          <span>From</span>
           <input id="cOrigin" type="text" autocomplete="off" placeholder="Your city or airport, e.g. Bengaluru" required>
           <ul class="ac" id="cOriginList" hidden></ul>
         </label>
-        <label class="fld">
+        <label class="fld fld-dest">
           <span>Going to</span>
-          <select id="cDest" required><option value="">Loading places</option></select>
+          <input id="cDestText" type="text" autocomplete="off" placeholder="Search a place, e.g. Goa" required>
+          <input id="cDest" type="hidden" value="">
+          <ul class="ac" id="cDestList" hidden></ul>
         </label>
         <div class="fld">
           <span>How long</span>
@@ -622,41 +628,108 @@ footer a:hover{color:var(--ink)}
 
   var PILGRIMAGE = ["Amritsar", "Varanasi", "Kedarnath", "Badrinath", "Puri", "Bodh Gaya", "Dwarka",
     "Somnath", "Ujjain", "Rameswaram", "Vrindavan", "Omkareshwar", "Trimbakeshwar", "Deoghar", "Srisailam",
-    "Gangotri", "Yamunotri", "Grishneshwar", "Bhimashankar", "Udupi", "Konark", "Nalanda"];
+    "Gangotri", "Yamunotri", "Grishneshwar", "Bhimashankar", "Udupi", "Konark", "Nalanda",
+    "Tirupati", "Katra", "Shirdi", "Haridwar", "Ayodhya", "Madurai"];
+  // Shown names where the town alone hides why people go.
+  var SHOW_AS = { "Katra": "Katra (Vaishno Devi)", "Tirupati": "Tirupati (Tirumala)" };
 
   // ---- destinations + enabled flag ----
   fetch(API + "?list=1").then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j || !j.enabled || !j.destinations || !j.destinations.length) return;
     state.dests = j.destinations;
-    var sel = $("cDest"); sel.innerHTML = "";
-    var ph = document.createElement("option"); ph.value = ""; ph.textContent = "Choose a destination"; sel.appendChild(ph);
-    // Three groups keep a long list scannable: pilgrimage sites, the rest of
-    // India, then abroad. Each group stays alphabetical (the API sorts).
-    var groups = [["Pilgrimage sites in India", []], ["India", []], ["Abroad", []]];
-    j.destinations.forEach(function(d){
-      var g = / India$/.test(d.name) ? (PILGRIMAGE.indexOf(city(d.name)) !== -1 ? 0 : 1) : 2;
-      groups[g][1].push(d);
+    // Grouped: pilgrimage sites, the rest of India, then abroad (each group
+    // alphabetical; the API sorts). The group also labels each search result.
+    state.dests.forEach(function(d){
+      d.group = / India$/.test(d.name) ? (PILGRIMAGE.indexOf(city(d.name)) !== -1 ? 0 : 1) : 2;
     });
-    groups.forEach(function(g){
-      if (!g[1].length) return;
-      var og = document.createElement("optgroup"); og.label = g[0];
-      g[1].forEach(function(d){
-        var o = document.createElement("option"); o.value = d.id; o.textContent = d.name; og.appendChild(o);
-      });
-      sel.appendChild(og);
-    });
-    sel.addEventListener("change", fitDays);
     sec.hidden = false;
     var link = document.getElementById("costLink"); if (link) link.hidden = false;
     loadTurnstile();
   }).catch(function(){});
+
+  // ---- destination search (our own list, filtered in the page) ----
+  var GROUPS = ["Pilgrimage sites in India", "India", "Abroad"];
+  var dIn = $("cDestText"), dList = $("cDestList"), dItems = [];
+  function norm(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function showDests(){
+    var q = norm(dIn.value.trim());
+    var hits = state.dests.filter(function(d){
+      if (!q) return true;
+      return norm(d.name).indexOf(q) !== -1 ||
+        (d.aliases || []).some(function(a){ return norm(a).indexOf(q) !== -1; });
+    });
+    hits = hits.slice().sort(function(a, b){
+      if (q) {
+        var as = norm(a.name).indexOf(q) === 0 ? 0 : 1, bs = norm(b.name).indexOf(q) === 0 ? 0 : 1;
+        if (as !== bs) return as - bs;
+      }
+      return a.group - b.group || a.name.localeCompare(b.name);
+    });
+    if (q) hits = hits.slice(0, 12);
+    dItems = hits; dList.innerHTML = "";
+    var last = -1;
+    hits.forEach(function(d, idx){
+      if (!q && d.group !== last) {
+        var g = document.createElement("li"); g.className = "grp"; g.textContent = GROUPS[d.group];
+        dList.appendChild(g); last = d.group;
+      }
+      var li = document.createElement("li"); li.setAttribute("data-i", idx);
+      var t = document.createElement("div"); t.textContent = SHOW_AS[city(d.name)] || city(d.name);
+      var sm = document.createElement("small");
+      var country = d.name.indexOf(",") !== -1 ? d.name.slice(d.name.lastIndexOf(",") + 1).trim() : "";
+      sm.textContent = d.group === 0 ? "Pilgrimage site, India" : (country || d.name);
+      li.appendChild(t); li.appendChild(sm); dList.appendChild(li);
+    });
+    if (!hits.length) {
+      var none = document.createElement("li"); none.className = "grp";
+      none.textContent = "No match yet. Try another place.";
+      dList.appendChild(none);
+    }
+    dList.hidden = false;
+  }
+  function pickDest(d){
+    $("cDest").value = d.id; dIn.value = d.name; dList.hidden = true; fitDays();
+  }
+  dIn.addEventListener("input", function(){ $("cDest").value = ""; showDests(); });
+  dIn.addEventListener("focus", function(){ if (state.dests.length) showDests(); });
+  dIn.addEventListener("blur", function(){ setTimeout(function(){ dList.hidden = true; }, 150); });
+  dList.addEventListener("mousedown", function(e){
+    var li = e.target.closest("li[data-i]"); if (!li) { e.preventDefault(); return; }
+    e.preventDefault();
+    pickDest(dItems[Number(li.getAttribute("data-i"))]);
+  });
+
+  // Arrow keys + Enter for both suggestion lists.
+  function listKeys(input, list, choose){
+    input.addEventListener("keydown", function(e){
+      if (list.hidden) return;
+      var lis = [].slice.call(list.querySelectorAll("li[data-i]"));
+      if (!lis.length) return;
+      var cur = lis.findIndex(function(li){ return li.classList.contains("on"); });
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        var next = e.key === "ArrowDown" ? Math.min(lis.length - 1, cur + 1) : Math.max(0, cur - 1);
+        lis.forEach(function(li){ li.classList.remove("on"); });
+        lis[next].classList.add("on"); lis[next].scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        choose(Number(lis[cur === -1 ? 0 : cur].getAttribute("data-i")));
+      } else if (e.key === "Escape") { list.hidden = true; }
+    });
+  }
+  listKeys(dIn, dList, function(i){ pickDest(dItems[i]); });
+  listKeys(oIn, oList, function(i){
+    var r = oItems[i];
+    state.origin = { iata: r.code, label: (r.city_name || r.name) + " (" + r.code + ")" };
+    oIn.value = state.origin.label; oList.hidden = true;
+  });
 
   // Small places can't fill a long trip: dim the lengths this destination
   // doesn't have and move to the closest one it does (picking a dimmed one
   // still works and shows the "stubborn" suggestion).
   function fitDays(){
     var d = state.dests.filter(function(x){ return x.id === $("cDest").value; })[0];
-    var have = d ? d.days : [3, 5, 7];
+    var have = d ? d.days : [3, 5];
     var box = $("cDays");
     [].forEach.call(box.children, function(b){
       var v = Number(b.getAttribute("data-v")), ok = have.indexOf(v) !== -1;
@@ -704,7 +777,7 @@ footer a:hover{color:var(--ink)}
 
   function submit(){
     if (!state.origin) { msg("Pick your departure city from the list.", true); oIn.focus(); return; }
-    if (!$("cDest").value) { msg("Choose where you're going.", true); return; }
+    if (!$("cDest").value) { msg("Pick where you're going from the list.", true); dIn.focus(); return; }
     if (!state.captcha) {
       if (state.tsFailed) { msg(TS_BLOCKED, true); return; }
       state.pending = true; msg("Checking you're human, one moment...");
@@ -747,7 +820,11 @@ footer a:hover{color:var(--ink)}
       p.textContent = "Arghh... " + place + " is being stubborn for " + state.days + " days. Why don't you try " + city(j.suggest.name) + "?";
       var b = document.createElement("button");
       b.type = "button"; b.className = "btn btn-gold"; b.textContent = "Try " + city(j.suggest.name);
-      b.onclick = function(){ $("cDest").value = j.suggest.id; submit(); };
+      b.onclick = function(){
+        var sd = state.dests.filter(function(x){ return x.id === j.suggest.id; })[0];
+        if (sd) pickDest(sd); else $("cDest").value = j.suggest.id;
+        submit();
+      };
       wrap.appendChild(p); wrap.appendChild(b);
     } else {
       p.textContent = "Arghh... " + place + " is being stubborn. Try a different length or another destination.";
