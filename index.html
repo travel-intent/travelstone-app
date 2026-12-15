@@ -246,10 +246,9 @@ footer a:hover{color:var(--ink)}
 .calc-msg.err{color:var(--rust)}
 .q-total{font-family:var(--disp);font-size:clamp(2.4rem,6vw,3.6rem);line-height:1;color:var(--gold)}
 .q-sub{color:var(--muted);margin-top:.5rem}
-.q-fly{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .8rem;padding:.85rem 1rem;border-radius:12px;border:1px solid rgba(226,186,115,.45);background:rgba(226,186,115,.08)}
-.q-fly .lbl{font-weight:600;color:var(--ink)}
-.q-fly .amt{font-family:var(--disp);font-size:clamp(1.5rem,4vw,2rem);line-height:1.1;color:var(--gold)}
-.q-fly small{flex-basis:100%;color:var(--muted);font-size:.85rem}
+.q-fly{display:inline-flex;align-items:baseline;gap:.5rem;margin-top:1rem;padding:.55rem 1.1rem;border-radius:999px;border:1.5px solid rgba(226,186,115,.7);background:rgba(226,186,115,.12);color:var(--ink);font-weight:600}
+.q-fly .amt{font-family:var(--disp);font-size:1.35rem;line-height:1;color:var(--gold);font-weight:400}
+.q-fly.none{border-style:dashed}
 .q-rows{margin:1.5rem 0 0;display:grid;gap:.85rem}
 .q-row{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.9rem;align-items:center;font-size:.98rem}
 .q-row .bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
@@ -849,16 +848,17 @@ footer a:hover{color:var(--ink)}
     var h = "";
     h += '<span class="eyebrow">Approximate cost: ' + esc(q.days) + ' days in ' + esc(city(j.destination.name)) + ' from ' + esc(state.origin.label) + '</span>';
     h += '<div class="q-total" style="margin-top:.7rem">About ' + esc(range(ground)) + '</div>';
+    // Flights are never in the About figure: one pill right under it says
+    // what they add, or that they are not included.
     if (b.flights) {
-      h += '<div class="q-fly"><span class="lbl">+ Flights, additional:</span>' +
-           '<span class="amt">' + esc(range(b.flights)) + '</span>' +
-           '<small>Return flights from ' + esc(state.origin.label) + ' for ' + esc(q.travellers) +
-           (q.travellers === 1 ? ' traveller' : ' travellers') +
-           (b.flights.source === 'approx' ? ', estimated from distance.' : ', based on current fares.') + '</small></div>';
+      h += '<div><span class="q-fly" title="Return flights from ' + esc(state.origin.label) + ' for ' + esc(q.travellers) +
+           (q.travellers === 1 ? ' traveller' : ' travellers') + '">+ Flights <span class="amt">' + esc(range(b.flights)) + '</span></span></div>';
+    } else {
+      h += '<div><span class="q-fly none">Flights not included</span></div>';
     }
     h += '<p class="q-sub">Stays, activities and meals for ' + esc(q.travellers) +
          (q.travellers === 1 ? ' traveller' : ' travellers') + ' come to about ' + esc(range(per)) + ' per person' +
-         (b.flights ? ', before flights.' : '.') + '</p>';
+         ', before flights.</p>';
     h += '<div class="q-rows">';
     rows.forEach(function(r){
       h += '<div class="q-row"><span>' + esc(r[0]) + '</span><span class="bar"><i style="width:' +
