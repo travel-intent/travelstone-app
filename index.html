@@ -215,6 +215,50 @@ footer a:hover{color:var(--ink)}
   footer .wrap{flex-direction:column;align-items:flex-start;gap:1.1rem}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+/* Trip cost calculator */
+.calc .sechead{margin-bottom:2.4rem}
+.calc-card,.calc-result{max-width:920px;margin-inline:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(1.2rem,3vw,2rem)}
+.calc-result{margin-top:1.4rem}
+.calc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem 1.4rem}
+@media(max-width:700px){.calc-grid{grid-template-columns:1fr}}
+.fld{display:flex;flex-direction:column;gap:.45rem;position:relative;min-width:0}
+.fld>span{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fld input,.fld select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;width:100%}
+.fld input:focus,.fld select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chips button,.stepper button{font:inherit;font-size:.95rem;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:.5rem .95rem;cursor:pointer}
+.chips button.na{opacity:.45}
+.chips button.on{background:var(--gold);border-color:var(--gold);color:#201808;font-weight:600}
+.stepper{display:flex;align-items:center;gap:.8rem}
+.stepper button{width:40px;height:40px;padding:0;font-size:1.2rem;line-height:1}
+.stepper output{min-width:2ch;text-align:center;font-size:1.1rem;font-weight:600}
+.ac{position:absolute;top:100%;left:0;right:0;z-index:20;margin:.3rem 0 0;padding:.3rem;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;max-height:260px;overflow:auto;box-shadow:0 16px 40px -18px rgba(0,0,0,.6)}
+.ac li{padding:.55rem .7rem;border-radius:8px;cursor:pointer;font-size:.95rem}
+.ac li small{color:var(--muted);display:block;font-size:.8rem}
+.ac li:hover,.ac li.on{background:var(--surface2)}
+.calc-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.6rem}
+.calc-msg{margin-top:.9rem;color:var(--muted);min-height:1.2em}
+.calc-msg.err{color:var(--rust)}
+.q-total{font-family:var(--disp);font-size:clamp(2.4rem,6vw,3.6rem);line-height:1;color:var(--gold)}
+.q-sub{color:var(--muted);margin-top:.5rem}
+.q-rows{margin:1.5rem 0 0;display:grid;gap:.85rem}
+.q-row{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.9rem;align-items:center;font-size:.98rem}
+.q-row .bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.q-row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--rust));border-radius:99px}
+.q-row b{font-weight:600;white-space:nowrap}
+@media(max-width:560px){.q-row{grid-template-columns:6.5rem 1fr;}.q-row .bar{display:none}}
+.q-fit{margin-top:1.3rem;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.q-notes{margin-top:1rem;color:var(--muted);font-size:.88rem;display:grid;gap:.3rem}
+.q-teaser{margin-top:1.6rem;border-top:1px solid var(--line);padding-top:1.2rem}
+.q-teaser h3{font-size:1.6rem;margin-bottom:.8rem}
+.q-day{display:flex;gap:.9rem;padding:.55rem 0;border-bottom:1px dashed var(--line)}
+.q-day .dn{color:var(--gold);font-weight:600;min-width:3.6rem}
+.q-day.blur .txt{filter:blur(5px);user-select:none}
+.q-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
+.q-stub{text-align:center}
+.q-stub p{font-size:1.15rem}
+.q-stub .btn{margin-top:1.1rem}
 </style>
 </head>
 <body>
@@ -243,6 +287,7 @@ footer a:hover{color:var(--ink)}
     <p class="sub">Tell Travelstone where you are going and when. It builds the whole trip in seconds: every day planned, every stop timed and mapped, with a budget and a packing list. Change your mind halfway through, and it reshapes the rest for you.</p>
     <div class="ctarow">
       <a class="btn btn-gold btn-xl" href="https://app.travelstone.app/sign-in?mode=sign-up">Plan your next trip &rarr;</a>
+      <a class="btn btn-ghost btn-xl" id="costLink" href="#trip-cost" hidden>Estimate your trip cost</a>
       <a class="btn btn-ghost btn-xl" href="https://app.travelstone.app">Open it on web</a>
       <a class="btn btn-ghost btn-xl badge" href="https://apps.apple.com/in/app/travelstone/id6806945711" aria-label="Download on the App Store">
         <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
@@ -255,6 +300,72 @@ footer a:hover{color:var(--ink)}
     </div>
   </div>
   <div class="loc-chip" id="locChip">Oia, Santorini</div>
+</section>
+
+<!-- Trip cost calculator (pre-sign-in). Hidden until the trip-cost-quote endpoint
+     reports enabled AND a Turnstile site key is set below. No model calls behind it:
+     quotes are priced from shared reference itineraries + cached rates. -->
+<section class="pad calc" id="trip-cost" hidden>
+  <div class="wrap">
+    <div class="sechead">
+      <span class="eyebrow">Trip budget</span>
+      <h2>What will your trip <span class="serif-i">really</span> cost?</h2>
+      <p>Flights from your city, stays, activities and meals, added up before you book. Pick a place and see the range.</p>
+    </div>
+
+    <form class="calc-card" id="calcForm" novalidate>
+      <div class="calc-grid">
+        <label class="fld fld-origin">
+          <span>Flying from</span>
+          <input id="cOrigin" type="text" autocomplete="off" placeholder="Your city or airport, e.g. Bengaluru" required>
+          <ul class="ac" id="cOriginList" hidden></ul>
+        </label>
+        <label class="fld">
+          <span>Going to</span>
+          <select id="cDest" required><option value="">Loading places</option></select>
+        </label>
+        <div class="fld">
+          <span>How long</span>
+          <div class="chips" id="cDays" role="radiogroup" aria-label="Trip length">
+            <button type="button" data-v="3">3 days</button>
+            <button type="button" data-v="5" class="on">5 days</button>
+            <button type="button" data-v="7">7 days</button>
+          </div>
+        </div>
+        <label class="fld">
+          <span>When</span>
+          <select id="cMonth"></select>
+        </label>
+        <div class="fld">
+          <span>Travel style</span>
+          <div class="chips" id="cStyle" role="radiogroup" aria-label="Travel style">
+            <button type="button" data-v="1">Budget</button>
+            <button type="button" data-v="2" class="on">Mid-range</button>
+            <button type="button" data-v="3">Premium</button>
+          </div>
+        </div>
+        <div class="fld">
+          <span>Travellers</span>
+          <div class="stepper">
+            <button type="button" id="cMinus" aria-label="Fewer travellers">&minus;</button>
+            <output id="cTrav">2</output>
+            <button type="button" id="cPlus" aria-label="More travellers">+</button>
+          </div>
+        </div>
+        <label class="fld">
+          <span>My budget (optional)</span>
+          <input id="cBudget" type="text" inputmode="numeric" placeholder="₹ total for everyone">
+        </label>
+      </div>
+      <div class="calc-foot">
+        <div id="cCaptcha"></div>
+        <button class="btn btn-gold btn-xl" id="cGo" type="submit">Estimate my trip cost</button>
+      </div>
+      <p class="calc-msg" id="cMsg" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="calc-result" id="cResult" hidden aria-live="polite"></div>
+  </div>
 </section>
 
 <section class="band" style="background-image:url('img/home/kyoto.jpg')">
@@ -424,6 +535,239 @@ footer a:hover{color:var(--ink)}
     frames[di].classList.add('on'); if(steps[di])steps[di].classList.add('on'); if(cap)cap.textContent=caps[di];
     var b=bars[di]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   },3000);
+})();
+</script>
+
+<script>
+/* Trip cost calculator. Talks only to the trip-cost-quote edge function (no model
+   calls behind it). Values from the API are set with textContent / esc(). */
+(function(){
+  var API = "https://dfqtiqwmxrmqywywseyt.supabase.co/functions/v1/trip-cost-quote";
+  // Cloudflare Turnstile site key for travelstone.app. Empty = calculator stays hidden.
+  var TURNSTILE_SITE_KEY = "";
+  var CUR = "INR";
+
+  var sec = document.getElementById("trip-cost");
+  if (!sec || !TURNSTILE_SITE_KEY) return;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function money(n){ return "₹" + Math.round(Number(n)||0).toLocaleString("en-IN"); }
+  function range(r){ return r ? money(r.low) + " to " + money(r.high) : ""; }
+  function city(name){ return String(name || "").split(",")[0].trim(); }
+
+  var state = { origin: null, days: 5, style: 2, trav: 2, captcha: "", pending: false, dests: [] };
+
+  // ---- months: next 12, default next month ----
+  var mSel = $("cMonth"), now = new Date();
+  for (var i = 0; i < 12; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    var o = document.createElement("option");
+    o.value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    o.textContent = d.toLocaleString("en-IN", { month: "long", year: "numeric" });
+    if (i === 1) o.selected = true;
+    mSel.appendChild(o);
+  }
+
+  // ---- chips + stepper ----
+  function chips(id, key){
+    var box = $(id);
+    box.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      [].forEach.call(box.children, function(x){ x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+      state[key] = Number(b.getAttribute("data-v"));
+    });
+  }
+  chips("cDays", "days"); chips("cStyle", "style");
+  function setTrav(n){ state.trav = Math.max(1, Math.min(12, n)); $("cTrav").textContent = state.trav; }
+  $("cMinus").onclick = function(){ setTrav(state.trav - 1); };
+  $("cPlus").onclick = function(){ setTrav(state.trav + 1); };
+
+  // ---- origin autocomplete (public Travelpayouts places, airports only) ----
+  var oIn = $("cOrigin"), oList = $("cOriginList"), oTimer = null, oItems = [];
+  oIn.addEventListener("input", function(){
+    state.origin = null;
+    clearTimeout(oTimer);
+    var q = oIn.value.trim();
+    if (q.length < 2) { oList.hidden = true; return; }
+    oTimer = setTimeout(function(){
+      fetch("https://autocomplete.travelpayouts.com/places2?locale=en&types[]=airport&term=" + encodeURIComponent(q))
+        .then(function(r){ return r.ok ? r.json() : []; })
+        .then(function(rows){
+          oItems = (rows || []).filter(function(r){ return r && /^[A-Z]{3}$/.test(r.code); }).slice(0, 7);
+          oList.innerHTML = "";
+          oItems.forEach(function(r, idx){
+            var li = document.createElement("li");
+            li.setAttribute("data-i", idx);
+            var t = document.createElement("div");
+            t.textContent = (r.city_name || r.name) + " (" + r.code + ")";
+            var s = document.createElement("small");
+            s.textContent = [r.name, r.country_name].filter(Boolean).join(", ");
+            li.appendChild(t); li.appendChild(s);
+            oList.appendChild(li);
+          });
+          oList.hidden = oItems.length === 0;
+        }).catch(function(){ oList.hidden = true; });
+    }, 220);
+  });
+  oList.addEventListener("mousedown", function(e){
+    var li = e.target.closest("li"); if (!li) return;
+    e.preventDefault();
+    var r = oItems[Number(li.getAttribute("data-i"))];
+    state.origin = { iata: r.code, label: (r.city_name || r.name) + " (" + r.code + ")" };
+    oIn.value = state.origin.label;
+    oList.hidden = true;
+  });
+  oIn.addEventListener("blur", function(){ setTimeout(function(){ oList.hidden = true; }, 150); });
+
+  // ---- destinations + enabled flag ----
+  fetch(API + "?list=1").then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (!j || !j.enabled || !j.destinations || !j.destinations.length) return;
+    state.dests = j.destinations;
+    var sel = $("cDest"); sel.innerHTML = "";
+    var ph = document.createElement("option"); ph.value = ""; ph.textContent = "Choose a destination"; sel.appendChild(ph);
+    j.destinations.forEach(function(d){
+      var o = document.createElement("option"); o.value = d.id; o.textContent = d.name; sel.appendChild(o);
+    });
+    sel.addEventListener("change", fitDays);
+    sec.hidden = false;
+    var link = document.getElementById("costLink"); if (link) link.hidden = false;
+    loadTurnstile();
+  }).catch(function(){});
+
+  // Small places can't fill a long trip: dim the lengths this destination
+  // doesn't have and move to the closest one it does (picking a dimmed one
+  // still works and shows the "stubborn" suggestion).
+  function fitDays(){
+    var d = state.dests.filter(function(x){ return x.id === $("cDest").value; })[0];
+    var have = d ? d.days : [3, 5, 7];
+    var box = $("cDays");
+    [].forEach.call(box.children, function(b){
+      var v = Number(b.getAttribute("data-v")), ok = have.indexOf(v) !== -1;
+      b.classList.toggle("na", !ok);
+      b.title = ok ? "" : "This place is best as a shorter stay";
+    });
+    if (have.length && have.indexOf(state.days) === -1) {
+      var pick = have.filter(function(v){ return v <= state.days; }).pop() || have[0];
+      [].forEach.call(box.children, function(b){
+        var on = Number(b.getAttribute("data-v")) === pick;
+        b.classList.toggle("on", on); b.setAttribute("aria-checked", on);
+      });
+      state.days = pick;
+      msg(city(d.name) + " works best as a " + pick + "-day trip, so we switched to that.");
+    }
+  }
+
+  function loadTurnstile(){
+    window.tsCalcReady = function(){
+      window.turnstile.render("#cCaptcha", {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "auto",
+        callback: function(tok){ state.captcha = tok; if (state.pending) { state.pending = false; submit(); } },
+        "expired-callback": function(){ state.captcha = ""; },
+        "error-callback": function(){ state.captcha = ""; }
+      });
+    };
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=tsCalcReady&render=explicit";
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }
+
+  function msg(text, err){ var m = $("cMsg"); m.textContent = text || ""; m.className = "calc-msg" + (err ? " err" : ""); }
+
+  // ---- submit ----
+  $("calcForm").addEventListener("submit", function(e){ e.preventDefault(); submit(); });
+
+  function submit(){
+    if (!state.origin) { msg("Pick your departure city from the list.", true); oIn.focus(); return; }
+    if (!$("cDest").value) { msg("Choose where you're going.", true); return; }
+    if (!state.captcha) { state.pending = true; msg("Checking you're human, one moment..."); return; }
+    var budget = Number(String($("cBudget").value).replace(/[^0-9.]/g, "")) || null;
+    var body = {
+      destination_id: $("cDest").value, days: state.days, origin_iata: state.origin.iata,
+      origin_label: state.origin.label, month: mSel.value, style: state.style,
+      travellers: state.trav, budget: budget, currency: CUR, turnstile_token: state.captcha
+    };
+    state.captcha = "";
+    $("cGo").disabled = true; msg("Adding it up...");
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function(res){
+        if (window.turnstile) window.turnstile.reset("#cCaptcha");
+        $("cGo").disabled = false;
+        if (!res.ok) {
+          var why = { rate_limited: "That's a lot of estimates. Try again in a little while.",
+                      captcha_failed: "We couldn't verify you're human. Please try again.",
+                      disabled: "The calculator is taking a short break. Try again soon." }[res.j && res.j.error];
+          msg(why || "Something went wrong. Please try again.", true);
+          return;
+        }
+        msg("");
+        if (res.j.stubborn) renderStubborn(res.j); else renderQuote(res.j);
+      })
+      .catch(function(){ $("cGo").disabled = false; msg("Couldn't reach the calculator. Check your connection.", true); });
+  }
+
+  function renderStubborn(j){
+    var out = $("cResult"); out.hidden = false; out.innerHTML = "";
+    var wrap = document.createElement("div"); wrap.className = "q-stub";
+    var p = document.createElement("p");
+    var place = city(j.destination && j.destination.name) || "This place";
+    if (j.suggest) {
+      p.textContent = "Arghh... " + place + " is being stubborn for " + state.days + " days. Why don't you try " + city(j.suggest.name) + "?";
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-gold"; b.textContent = "Try " + city(j.suggest.name);
+      b.onclick = function(){ $("cDest").value = j.suggest.id; submit(); };
+      wrap.appendChild(p); wrap.appendChild(b);
+    } else {
+      p.textContent = "Arghh... " + place + " is being stubborn. Try a different length or another destination.";
+      wrap.appendChild(p);
+    }
+    out.appendChild(wrap);
+    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function renderQuote(j){
+    var q = j.quote, b = q.breakdown, out = $("cResult");
+    var rows = [["Flights", b.flights], ["Stays", b.stays], ["Activities", b.activities], ["Meals", b.meals]]
+      .filter(function(r){ return r[1]; });
+    var max = rows.reduce(function(m, r){ return Math.max(m, r[1].high); }, 1);
+    var h = "";
+    h += '<span class="eyebrow">' + esc(q.days) + ' days in ' + esc(city(j.destination.name)) + ' from ' + esc(state.origin.label) + '</span>';
+    h += '<div class="q-total" style="margin-top:.7rem">' + esc(range(q.total)) + '</div>';
+    h += '<p class="q-sub">For ' + esc(q.travellers) + (q.travellers === 1 ? ' traveller' : ' travellers') +
+         ', about ' + esc(range(q.perPerson)) + ' per person.</p>';
+    h += '<div class="q-rows">';
+    rows.forEach(function(r){
+      h += '<div class="q-row"><span>' + esc(r[0]) + '</span><span class="bar"><i style="width:' +
+        Math.max(4, Math.round(100 * r[1].high / max)) + '%"></i></span><b>' + esc(range(r[1])) + '</b></div>';
+    });
+    h += '</div>';
+    if (q.fit) {
+      var f = q.fit.status === "within" ? "Your budget covers this trip, with about " + money(q.fit.gap) + " to spare."
+        : q.fit.status === "stretch" ? "Your budget fits if you book smart. The top of the range is " + money(q.fit.gap) + " more."
+        : "This trip runs about " + money(q.fit.gap) + " over your budget. Try Budget style, fewer days, or another month.";
+      h += '<div class="q-fit">' + esc(f) + '</div>';
+    }
+    if (q.notes && q.notes.length) {
+      h += '<div class="q-notes">' + q.notes.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join("") + '</div>';
+    }
+    if (j.teaser && j.teaser.length) {
+      h += '<div class="q-teaser"><h3>Your day-by-day plan is ready</h3>';
+      j.teaser.forEach(function(d, i){
+        var txt = (d.stops || []).join(", ") || d.theme || "";
+        h += '<div class="q-day' + (i > 0 ? ' blur' : '') + '"><span class="dn">Day ' + esc(d.day) +
+             '</span><span class="txt">' + esc(txt) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="q-cta"><a class="btn btn-gold btn-xl" href="/s/?q=' + encodeURIComponent(j.token) +
+         '">See the full itinerary &rarr;</a></div>';
+    out.innerHTML = h; out.hidden = false;
+    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 })();
 </script>
 

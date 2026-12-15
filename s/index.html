@@ -47,6 +47,8 @@
       border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; background: var(--surface); }
     .hint { color: var(--muted); font-size: 13px; text-align: center; margin-top: 16px; line-height: 1.4; }
     .skeleton { color: var(--muted); }
+    .cta.alt { background: transparent; color: var(--ink); border: 1px solid var(--ink); margin-top: 10px; }
+    .range { color: var(--rust); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -58,6 +60,7 @@
       <p class="sub" id="sub">Get the app to accept and keep your own copy of the plan.</p>
     </div>
 
+    <a class="cta" id="webApp" href="#" hidden>Continue on the web</a>
     <a class="cta" id="openApp" href="#">Open in Travelstone</a>
 
     <div class="stores">
@@ -76,18 +79,67 @@
     var params = new URLSearchParams(location.search);
     var token = params.get("t") || "";
     var plan = params.get("plan") || ""; // "Plan your <city> trip" email CTA
+    var quote = params.get("q") || "";   // trip cost calculator (homepage)
 
     // "Open in app" falls back to the custom scheme when the universal link
     // didn't catch (e.g. the app is installed but link association is pending).
     document.getElementById("openApp").href =
-      token ? "travelplanner://s?t=" + encodeURIComponent(token)
+      quote ? "travelplanner://s?q=" + encodeURIComponent(quote)
+      : token ? "travelplanner://s?t=" + encodeURIComponent(token)
       : plan ? "travelplanner://s?plan=" + encodeURIComponent(plan)
       : "travelplanner://";
 
     function esc(s) { return (s || "").replace(/[<>&]/g, function (c) {
       return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]; }); }
 
-    if (token) {
+    function money(n, cur) {
+      if (n == null) return "";
+      var sym = { INR: "₹", USD: "$", EUR: "€", GBP: "£" }[cur] || (cur + " ");
+      return sym + Math.round(Number(n)).toLocaleString(cur === "INR" ? "en-IN" : "en-US");
+    }
+
+    if (quote) {
+      // Calculator quote: the web app claims it after sign-in (same /s route).
+      var web = document.getElementById("webApp");
+      web.hidden = false;
+      web.href = "https://app.travelstone.app/s?q=" + encodeURIComponent(quote);
+      var openApp = document.getElementById("openApp");
+      openApp.textContent = "Open in the Travelstone app";
+      openApp.className = "cta alt";
+      document.getElementById("avatar").textContent = "₹";
+      document.querySelector(".hint").textContent =
+        "Have the app? Tap Open in the Travelstone app. New here? Continue on the web, or install the app and open this link again.";
+      fetch(SUPABASE_URL + "/rest/v1/rpc/preview_cost_quote", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ p_token: quote })
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          var row = Array.isArray(rows) ? rows[0] : rows;
+          var h = document.getElementById("headline");
+          if (!row || row.status !== "ok") {
+            h.textContent = row && row.status === "expired"
+              ? "This trip estimate has expired"
+              : "We couldn't find this trip estimate";
+            document.getElementById("sub").textContent =
+              "Sign in to plan the trip and get a fresh estimate.";
+            return;
+          }
+          var city = ((row.destination_name || "your trip").split(",")[0] || "your trip").trim();
+          h.innerHTML = 'Your ' + esc(String(row.num_days)) + '-day <span class="place">' + esc(city) + '</span> trip';
+          document.getElementById("sub").innerHTML =
+            'Estimated <span class="range">' + esc(money(row.total_low, row.currency)) + ' to ' +
+            esc(money(row.total_high, row.currency)) + '</span>' +
+            (row.origin_label ? ' from ' + esc(row.origin_label) : '') +
+            '. Sign up to see the full itinerary, change any option, and get live prices.';
+        })
+        .catch(function () { /* leave the generic copy */ });
+    } else if (token) {
       fetch(SUPABASE_URL + "/rest/v1/rpc/preview_trip_share", {
         method: "POST",
         headers: {
