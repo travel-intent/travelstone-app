@@ -584,7 +584,7 @@ footer a:hover{color:var(--ink)}
   $("cMinus").onclick = function(){ setTrav(state.trav - 1); };
   $("cPlus").onclick = function(){ setTrav(state.trav + 1); };
 
-  // ---- origin autocomplete (public Travelpayouts places, airports only) ----
+  // ---- origin autocomplete (public Travelpayouts places: cities + airports) ----
   var oIn = $("cOrigin"), oList = $("cOriginList"), oTimer = null, oItems = [];
   oIn.addEventListener("input", function(){
     state.origin = null;
@@ -592,7 +592,7 @@ footer a:hover{color:var(--ink)}
     var q = oIn.value.trim();
     if (q.length < 2) { oList.hidden = true; return; }
     oTimer = setTimeout(function(){
-      fetch("https://autocomplete.travelpayouts.com/places2?locale=en&types[]=airport&term=" + encodeURIComponent(q))
+      fetch("https://autocomplete.travelpayouts.com/places2?locale=en&types[]=city&types[]=airport&term=" + encodeURIComponent(q))
         .then(function(r){ return r.ok ? r.json() : []; })
         .then(function(rows){
           oItems = (rows || []).filter(function(r){ return r && /^[A-Z]{3}$/.test(r.code); }).slice(0, 7);
@@ -603,7 +603,7 @@ footer a:hover{color:var(--ink)}
             var t = document.createElement("div");
             t.textContent = (r.city_name || r.name) + " (" + r.code + ")";
             var s = document.createElement("small");
-            s.textContent = [r.name, r.country_name].filter(Boolean).join(", ");
+            s.textContent = [r.type === "city" ? "All airports" : r.name, r.country_name].filter(Boolean).join(", ");
             li.appendChild(t); li.appendChild(s);
             oList.appendChild(li);
           });
