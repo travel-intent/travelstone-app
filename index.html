@@ -666,7 +666,10 @@ footer a:hover{color:var(--ink)}
         theme: "auto",
         callback: function(tok){ state.captcha = tok; if (state.pending) { state.pending = false; submit(); } },
         "expired-callback": function(){ state.captcha = ""; },
-        "error-callback": function(){ state.captcha = ""; }
+        "error-callback": function(){
+          state.captcha = "";
+          if (state.pending) { state.pending = false; msg("We couldn't confirm you're human. Tick the box again, or refresh the page.", true); }
+        }
       });
     };
     var s = document.createElement("script");
