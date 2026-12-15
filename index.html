@@ -850,15 +850,16 @@ footer a:hover{color:var(--ink)}
     var h = "";
     h += '<span class="eyebrow">Approximate cost: ' + esc(q.days) + ' days in ' + esc(city(j.destination.name)) + ' from ' + esc(state.origin.label) + '</span>';
     h += '<div class="q-total" style="margin-top:.7rem">About ' + esc(range(ground)) + '</div>';
-    h += '<p class="q-sub">Stays, activities and meals for ' + esc(q.travellers) + (q.travellers === 1 ? ' traveller' : ' travellers') +
-         ', about ' + esc(range(per)) + ' per person. Flights are extra, below.</p>';
     if (b.flights) {
-      h += '<div class="q-fly"><span class="lbl">+ Flights from ' + esc(state.origin.label) + ' (return)</span>' +
+      h += '<div class="q-fly"><span class="lbl">+ Flights, additional:</span>' +
            '<span class="amt">' + esc(range(b.flights)) + '</span>' +
-           '<small>Additional cost for ' + esc(q.travellers) + (q.travellers === 1 ? ' traveller' : ' travellers') +
-           (b.flights.source === 'approx' ? ', estimated from distance.' : ', based on current fares.') +
-           ' With flights, the trip comes to about ' + esc(range(q.total)) + '.</small></div>';
+           '<small>Return flights from ' + esc(state.origin.label) + ' for ' + esc(q.travellers) +
+           (q.travellers === 1 ? ' traveller' : ' travellers') +
+           (b.flights.source === 'approx' ? ', estimated from distance.' : ', based on current fares.') + '</small></div>';
     }
+    h += '<p class="q-sub">Stays, activities and meals for ' + esc(q.travellers) +
+         (q.travellers === 1 ? ' traveller' : ' travellers') + ' come to about ' + esc(range(per)) + ' per person' +
+         (b.flights ? ', before flights.' : '.') + '</p>';
     h += '<div class="q-rows">';
     rows.forEach(function(r){
       h += '<div class="q-row"><span>' + esc(r[0]) + '</span><span class="bar"><i style="width:' +
