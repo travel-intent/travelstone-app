@@ -361,10 +361,6 @@ footer a:hover{color:var(--ink)}
             <button type="button" id="cPlus" aria-label="More travellers">+</button>
           </div>
         </div>
-        <label class="fld">
-          <span>My budget (optional)</span>
-          <input id="cBudget" type="text" inputmode="numeric" placeholder="₹ total for everyone">
-        </label>
       </div>
       <div class="calc-foot">
         <div id="cCaptcha"></div>
@@ -789,7 +785,7 @@ footer a:hover{color:var(--ink)}
       setTimeout(function(){ if (state.pending && !state.captcha) { state.pending = false; msg(TS_BLOCKED, true); } }, 15000);
       return;
     }
-    var budget = Number(String($("cBudget").value).replace(/[^0-9.]/g, "")) || null;
+    var budget = null; // budget field removed (owner, 2026-12-15); no budget-fit check
     var body = {
       destination_id: $("cDest").value, days: state.days, origin_iata: state.origin.iata,
       origin_label: state.origin.label, month: mSel.value, style: state.style,
