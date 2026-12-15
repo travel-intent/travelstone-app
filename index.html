@@ -246,11 +246,10 @@ footer a:hover{color:var(--ink)}
 .calc-msg.err{color:var(--rust)}
 .q-total{font-family:var(--disp);font-size:clamp(2.4rem,6vw,3.6rem);line-height:1;color:var(--gold)}
 .q-sub{color:var(--muted);margin-top:.5rem}
-.q-fly{display:inline-flex;align-items:baseline;gap:.5rem;margin-top:1rem;padding:.55rem 1.1rem;border-radius:999px;border:1.5px solid rgba(226,186,115,.7);background:rgba(226,186,115,.12);color:var(--ink);font-weight:600}
-.q-fly .amt{font-family:var(--disp);font-size:1.35rem;line-height:1;color:var(--gold);font-weight:400}
+.q-fly{display:inline-grid;grid-template-columns:auto auto;align-items:baseline;column-gap:.5rem;row-gap:.1rem;margin-top:1rem;padding:.55rem 1.1rem;border-radius:999px;border:1.5px solid rgba(226,186,115,.7);background:rgba(226,186,115,.12);color:var(--ink);font-weight:600}
+.q-fly .amt{font-family:var(--disp);font-size:1.35rem;line-height:1;color:var(--ink);font-weight:400}
 .q-fly.none{border-style:dashed}
-.q-fly{align-items:center}
-.fly-amt{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.q-fly .q-approx{grid-column:2;justify-self:end;font-size:.62rem;line-height:1}
 .q-approx{font-family:var(--body);font-size:.75rem;font-weight:500;font-style:italic;letter-spacing:0;color:var(--ink);white-space:nowrap}
 .q-total .q-approx{font-size:.85rem;vertical-align:baseline}
 .q-rows{margin:1.5rem 0 0;display:grid;gap:.85rem}
@@ -855,8 +854,8 @@ footer a:hover{color:var(--ink)}
     // what they add, or that they are not included.
     if (b.flights) {
       h += '<div><span class="q-fly" title="Return flights from ' + esc(state.origin.label) + ' for ' + esc(q.travellers) +
-           (q.travellers === 1 ? ' traveller' : ' travellers') + '">+ Flights <span class="fly-amt"><span class="amt">' + esc(range(b.flights)) +
-           '</span><small class="q-approx">*approximate</small></span></span></div>';
+           (q.travellers === 1 ? ' traveller' : ' travellers') + '"><span>+ Flights</span><span class="amt">' + esc(range(b.flights)) +
+           '</span><small class="q-approx">*approximate</small></span></div>';
     } else {
       h += '<div><span class="q-fly none">Flights not included</span></div>';
     }
