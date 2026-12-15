@@ -133,7 +133,7 @@
           var city = ((row.destination_name || "your trip").split(",")[0] || "your trip").trim();
           h.innerHTML = 'Your ' + esc(String(row.num_days)) + '-day <span class="place">' + esc(city) + '</span> trip';
           document.getElementById("sub").innerHTML =
-            'Estimated <span class="range">' + esc(money(row.total_low, row.currency)) + ' to ' +
+            'Approximately <span class="range">' + esc(money(row.total_low, row.currency)) + ' to ' +
             esc(money(row.total_high, row.currency)) + '</span>' +
             (row.origin_label ? ' from ' + esc(row.origin_label) : '') +
             '. Sign up to see the full itinerary, change any option, and get live prices.';

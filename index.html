@@ -329,7 +329,6 @@ footer a:hover{color:var(--ink)}
           <div class="chips" id="cDays" role="radiogroup" aria-label="Trip length">
             <button type="button" data-v="3">3 days</button>
             <button type="button" data-v="5" class="on">5 days</button>
-            <button type="button" data-v="7">7 days</button>
           </div>
         </div>
         <label class="fld">
@@ -621,14 +620,30 @@ footer a:hover{color:var(--ink)}
   });
   oIn.addEventListener("blur", function(){ setTimeout(function(){ oList.hidden = true; }, 150); });
 
+  var PILGRIMAGE = ["Amritsar", "Varanasi", "Kedarnath", "Badrinath", "Puri", "Bodh Gaya", "Dwarka",
+    "Somnath", "Ujjain", "Rameswaram", "Vrindavan", "Omkareshwar", "Trimbakeshwar", "Deoghar", "Srisailam",
+    "Gangotri", "Yamunotri", "Grishneshwar", "Bhimashankar", "Udupi", "Konark", "Nalanda"];
+
   // ---- destinations + enabled flag ----
   fetch(API + "?list=1").then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j || !j.enabled || !j.destinations || !j.destinations.length) return;
     state.dests = j.destinations;
     var sel = $("cDest"); sel.innerHTML = "";
     var ph = document.createElement("option"); ph.value = ""; ph.textContent = "Choose a destination"; sel.appendChild(ph);
+    // Three groups keep a long list scannable: pilgrimage sites, the rest of
+    // India, then abroad. Each group stays alphabetical (the API sorts).
+    var groups = [["Pilgrimage sites in India", []], ["India", []], ["Abroad", []]];
     j.destinations.forEach(function(d){
-      var o = document.createElement("option"); o.value = d.id; o.textContent = d.name; sel.appendChild(o);
+      var g = / India$/.test(d.name) ? (PILGRIMAGE.indexOf(city(d.name)) !== -1 ? 0 : 1) : 2;
+      groups[g][1].push(d);
+    });
+    groups.forEach(function(g){
+      if (!g[1].length) return;
+      var og = document.createElement("optgroup"); og.label = g[0];
+      g[1].forEach(function(d){
+        var o = document.createElement("option"); o.value = d.id; o.textContent = d.name; og.appendChild(o);
+      });
+      sel.appendChild(og);
     });
     sel.addEventListener("change", fitDays);
     sec.hidden = false;
@@ -748,9 +763,9 @@ footer a:hover{color:var(--ink)}
       .filter(function(r){ return r[1]; });
     var max = rows.reduce(function(m, r){ return Math.max(m, r[1].high); }, 1);
     var h = "";
-    h += '<span class="eyebrow">' + esc(q.days) + ' days in ' + esc(city(j.destination.name)) + ' from ' + esc(state.origin.label) + '</span>';
-    h += '<div class="q-total" style="margin-top:.7rem">' + esc(range(q.total)) + '</div>';
-    h += '<p class="q-sub">For ' + esc(q.travellers) + (q.travellers === 1 ? ' traveller' : ' travellers') +
+    h += '<span class="eyebrow">Approximate cost: ' + esc(q.days) + ' days in ' + esc(city(j.destination.name)) + ' from ' + esc(state.origin.label) + '</span>';
+    h += '<div class="q-total" style="margin-top:.7rem">About ' + esc(range(q.total)) + '</div>';
+    h += '<p class="q-sub">Approximate total for ' + esc(q.travellers) + (q.travellers === 1 ? ' traveller' : ' travellers') +
          ', about ' + esc(range(q.perPerson)) + ' per person.</p>';
     h += '<div class="q-rows">';
     rows.forEach(function(r){
@@ -764,8 +779,9 @@ footer a:hover{color:var(--ink)}
         : "This trip runs about " + money(q.fit.gap) + " over your budget. Try Budget style, fewer days, or another month.";
       h += '<div class="q-fit">' + esc(f) + '</div>';
     }
-    if (q.notes && q.notes.length) {
-      h += '<div class="q-notes">' + q.notes.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join("") + '</div>';
+    var notes = ["All costs are approximate. Prices change with dates and availability."].concat(q.notes || []);
+    {
+      h += '<div class="q-notes">' + notes.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join("") + '</div>';
     }
     if (j.teaser && j.teaser.length) {
       h += '<div class="q-teaser"><h3>Your day-by-day plan is ready</h3>';
