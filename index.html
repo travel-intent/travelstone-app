@@ -249,6 +249,10 @@ footer a:hover{color:var(--ink)}
 .q-fly{display:inline-flex;align-items:baseline;gap:.5rem;margin-top:1rem;padding:.55rem 1.1rem;border-radius:999px;border:1.5px solid rgba(226,186,115,.7);background:rgba(226,186,115,.12);color:var(--ink);font-weight:600}
 .q-fly .amt{font-family:var(--disp);font-size:1.35rem;line-height:1;color:var(--gold);font-weight:400}
 .q-fly.none{border-style:dashed}
+.q-fly{align-items:center}
+.fly-amt{display:inline-flex;flex-direction:column;line-height:1.1}
+.q-approx{font-family:var(--body);font-size:.75rem;font-weight:400;letter-spacing:0;color:var(--muted);white-space:nowrap}
+.q-total .q-approx{font-size:.85rem;vertical-align:middle}
 .q-rows{margin:1.5rem 0 0;display:grid;gap:.85rem}
 .q-row{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.9rem;align-items:center;font-size:.98rem}
 .q-row .bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
@@ -846,13 +850,13 @@ footer a:hover{color:var(--ink)}
     var per = { low: Math.round(ground.low / q.travellers / 100) * 100, high: Math.round(ground.high / q.travellers / 100) * 100 };
     var max = rows.reduce(function(m, r){ return Math.max(m, r[1].high); }, 1);
     var h = "";
-    h += '<span class="eyebrow">Approximate cost: ' + esc(q.days) + ' days in ' + esc(city(j.destination.name)) + ' from ' + esc(state.origin.label) + '</span>';
-    h += '<div class="q-total" style="margin-top:.7rem">About ' + esc(range(ground)) + '</div>';
+    h += '<div class="q-total">About ' + esc(range(ground)) + ' <small class="q-approx">*approximate</small></div>';
     // Flights are never in the About figure: one pill right under it says
     // what they add, or that they are not included.
     if (b.flights) {
       h += '<div><span class="q-fly" title="Return flights from ' + esc(state.origin.label) + ' for ' + esc(q.travellers) +
-           (q.travellers === 1 ? ' traveller' : ' travellers') + '">+ Flights <span class="amt">' + esc(range(b.flights)) + '</span></span></div>';
+           (q.travellers === 1 ? ' traveller' : ' travellers') + '">+ Flights <span class="fly-amt"><span class="amt">' + esc(range(b.flights)) +
+           '</span><small class="q-approx">*approximate</small></span></span></div>';
     } else {
       h += '<div><span class="q-fly none">Flights not included</span></div>';
     }
