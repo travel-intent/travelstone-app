@@ -754,6 +754,9 @@ footer a:hover{color:var(--ink)}
       window.turnstile.render("#cCaptcha", {
         sitekey: TURNSTILE_SITE_KEY,
         theme: "auto",
+        // Stay invisible when the check passes on its own; the box appears
+        // only when Cloudflare needs the visitor to tick it.
+        appearance: "interaction-only",
         callback: function(tok){ state.captcha = tok; if (state.pending) { state.pending = false; submit(); } },
         "expired-callback": function(){ state.captcha = ""; },
         "error-callback": function(){
