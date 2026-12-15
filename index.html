@@ -659,6 +659,8 @@ footer a:hover{color:var(--ink)}
     }
   }
 
+  var TS_BLOCKED = "We couldn't run the quick human check. If you use an ad or privacy blocker, allow challenges.cloudflare.com (or try a private window), then refresh.";
+
   function loadTurnstile(){
     window.tsCalcReady = function(){
       window.turnstile.render("#cCaptcha", {
@@ -668,13 +670,15 @@ footer a:hover{color:var(--ink)}
         "expired-callback": function(){ state.captcha = ""; },
         "error-callback": function(){
           state.captcha = "";
-          if (state.pending) { state.pending = false; msg("We couldn't confirm you're human. Tick the box again, or refresh the page.", true); }
+          state.tsFailed = true;
+          if (state.pending) { state.pending = false; msg(TS_BLOCKED, true); }
         }
       });
     };
     var s = document.createElement("script");
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=tsCalcReady&render=explicit";
     s.async = true; s.defer = true;
+    s.onerror = function(){ state.tsFailed = true; if (state.pending) { state.pending = false; msg(TS_BLOCKED, true); } };
     document.head.appendChild(s);
   }
 
@@ -686,7 +690,13 @@ footer a:hover{color:var(--ink)}
   function submit(){
     if (!state.origin) { msg("Pick your departure city from the list.", true); oIn.focus(); return; }
     if (!$("cDest").value) { msg("Choose where you're going.", true); return; }
-    if (!state.captcha) { state.pending = true; msg("Checking you're human, one moment..."); return; }
+    if (!state.captcha) {
+      if (state.tsFailed) { msg(TS_BLOCKED, true); return; }
+      state.pending = true; msg("Checking you're human, one moment...");
+      // A blocker can stop the check without any error; don't leave people waiting.
+      setTimeout(function(){ if (state.pending && !state.captcha) { state.pending = false; msg(TS_BLOCKED, true); } }, 15000);
+      return;
+    }
     var budget = Number(String($("cBudget").value).replace(/[^0-9.]/g, "")) || null;
     var body = {
       destination_id: $("cDest").value, days: state.days, origin_iata: state.origin.iata,
